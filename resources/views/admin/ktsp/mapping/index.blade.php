@@ -58,9 +58,13 @@
                         <td>
                           <select class="form-control" name="kelompok[]" style="width: 100%;" required>
                             <option value="">-- Pilih Kelompok Mapel-- </option>
-                            <option value="1" @if($mapel->kelompok == 1) selected @endif>Mapel Wajib </option>
-                            <option value="2" @if($mapel->kelompok == 2) selected @endif>Pilihan </option>
-                            <option value="3" @if($mapel->kelompok == 3) selected @endif>Muatan Lokal </option>
+                            <option value="1" @if($mapel->kelompok == 1) selected @endif>Kelompok Mata Pelajaran Umum</option>
+                            <option value="2" @if($mapel->kelompok == 2) selected @endif>Kelompok Mata Pelajaran Kejuruan</option>
+                            <option value="3" @if($mapel->kelompok == 3) selected @endif>Dasar-dasar Program Keahlian (Kelas X )</option>
+                            <option value="4" @if($mapel->kelompok == 4) selected @endif>Konsentrasi Program Keahlian (Kelas XI )</option>
+                            <option value="5" @if($mapel->kelompok == 5) selected @endif>Konsentrasi Program Keahlian (Kelas XII )</option>
+                            <option value="6" @if($mapel->kelompok == 6) selected @endif>Mata Pelajaran Pilihan</option>
+                            <option value="7" @if($mapel->kelompok == 7) selected @endif>Muatan Lokal</option>
                           </select>
                         </td>
                         <td>
