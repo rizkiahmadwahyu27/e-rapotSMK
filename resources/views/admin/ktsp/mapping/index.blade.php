@@ -34,7 +34,7 @@
 
             <div class="card-body">
 
-              <form action="{{ route('mapping.store') }}" method="POST">
+            <form action="{{ route('mapping.store') }}" method="POST">
                 @csrf
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped table-hover">
@@ -75,11 +75,10 @@
                     </tbody>
                   </table>
                 </div>
-            </div>
 
-            <div class="card-footer clearfix">
-              <button type="submit" class="btn btn-success float-right">Simpan</button>
-            </div>
+                <div class="card-footer clearfix">
+                  <button type="submit" class="btn btn-success float-right">Simpan</button>
+                </div>
             </form>
           </div>
           <!-- /.card -->

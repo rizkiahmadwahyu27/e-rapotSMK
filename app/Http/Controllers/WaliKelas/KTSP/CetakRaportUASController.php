@@ -66,53 +66,98 @@ class CetakRaportUASController extends Controller
     public function show(Request $request, $id)
     {
         $sekolah = Sekolah::first();
-        $anggota_kelas = AnggotaKelas::findorfail($id);
+        $anggota_kelas = AnggotaKelas::findOrFail($id);
 
         if ($request->data_type == 1) {
             $title = 'Kelengkapan Raport';
-            $kelengkapan_raport = PDF::loadview('walikelas.k13.raportsemester.kelengkapanraport', compact('title', 'sekolah', 'anggota_kelas'))->setPaper($request->paper_size, $request->orientation);
-            return $kelengkapan_raport->stream('KELENGKAPAN RAPORT ' . $anggota_kelas->siswa->nama_lengkap . ' (' . $anggota_kelas->kelas->nama_kelas . ').pdf');
+            $kelengkapan_raport = PDF::loadView(
+                'walikelas.k13.raportsemester.kelengkapanraport',
+                compact('title', 'sekolah', 'anggota_kelas')
+            )->setPaper($request->paper_size, $request->orientation);
+
+            return $kelengkapan_raport->stream(
+                'KELENGKAPAN RAPORT ' . optional($anggota_kelas->siswa)->nama_lengkap . ' (' . optional($anggota_kelas->kelas)->nama_kelas . ').pdf'
+            );
         } elseif ($request->data_type == 2) {
             $title = 'Cetak Raport';
 
-            $data_id_mapel_semester_ini = Mapel::where('tapel_id', session()->get('tapel_id'))->get('id');
-            $data_id_mapel_wajib = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 1)->get('mapel_id');
-            $data_id_mapel_pilihan = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 2)->get('mapel_id');
-            $data_id_mapel_muatan_lokal = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 3)->get('mapel_id');
+            $tapel = Tapel::findOrFail(session()->get('tapel_id'));
+            $kelas = Kelas::findOrFail($anggota_kelas->kelas_id);
 
-            $data_id_pembelajaran_wajib = Pembelajaran::where('kelas_id', $anggota_kelas->kelas_id)->whereIn('mapel_id', $data_id_mapel_wajib)->get('id');
-            $data_id_pembelajaran_pilihan = Pembelajaran::where('kelas_id', $anggota_kelas->kelas_id)->whereIn('mapel_id', $data_id_mapel_pilihan)->get('id');
-            $data_id_pembelajaran_muatan_lokal = Pembelajaran::where('kelas_id', $anggota_kelas->kelas_id)->whereIn('mapel_id', $data_id_mapel_muatan_lokal)->get('id');
+            $data_id_mapel_semester_ini = Mapel::where('tapel_id', $tapel->id)->pluck('id');
+            $data_id_mapel_umum = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 1)->pluck('mapel_id');
+            $data_id_mapel_kejuruan = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 2)->pluck('mapel_id');
+            $data_id_mapel_dpk_x = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 3)->pluck('mapel_id');
+            $data_id_mapel_kpk_xi = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 4)->pluck('mapel_id');
+            $data_id_mapel_kpk_xii = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 5)->pluck('mapel_id');
+            $data_id_mapel_pilihan = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 6)->pluck('mapel_id');
+            $data_id_mapel_muatan_lokal = KtspMappingMapel::whereIn('mapel_id', $data_id_mapel_semester_ini)->where('kelompok', 7)->pluck('mapel_id');
 
-            $data_nilai_mapel_wajib = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_wajib)->where('anggota_kelas_id', $anggota_kelas->id)->get();
-            $data_nilai_mapel_pilihan = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_pilihan)->where('anggota_kelas_id', $anggota_kelas->id)->get();
-            $data_nilai_mapel_muatan_lokal = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_muatan_lokal)->where('anggota_kelas_id', $anggota_kelas->id)->get();
+            $data_id_pembelajaran_all = Pembelajaran::where('kelas_id', $kelas->id)->pluck('id');
+            $data_id_pembelajaran_mapel_umum = Pembelajaran::where('kelas_id', $kelas->id)->whereIn('mapel_id', $data_id_mapel_umum)->pluck('id');
+            $data_id_pembelajaran_mapel_kejuruan = Pembelajaran::where('kelas_id', $kelas->id)->whereIn('mapel_id', $data_id_mapel_kejuruan)->pluck('id');
+            $data_id_pembelajaran_mapel_dpk_x = Pembelajaran::where('kelas_id', $kelas->id)->whereIn('mapel_id', $data_id_mapel_dpk_x)->pluck('id');
+            $data_id_pembelajaran_mapel_kpk_xi = Pembelajaran::where('kelas_id', $kelas->id)->whereIn('mapel_id', $data_id_mapel_kpk_xi)->pluck('id');
+            $data_id_pembelajaran_mapel_kpk_xii = Pembelajaran::where('kelas_id', $kelas->id)->whereIn('mapel_id', $data_id_mapel_kpk_xii)->pluck('id');
+            $data_id_pembelajaran_mapel_pilihan = Pembelajaran::where('kelas_id', $kelas->id)->whereIn('mapel_id', $data_id_mapel_pilihan)->pluck('id');
+            $data_id_pembelajaran_mapel_muatan_lokal = Pembelajaran::where('kelas_id', $kelas->id)->whereIn('mapel_id', $data_id_mapel_muatan_lokal)->pluck('id');
 
-            $data_id_ekstrakulikuler = Ekstrakulikuler::where('tapel_id', session()->get('tapel_id'))->get('id');
+            $data_mapel_umum = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_mapel_umum)->where('anggota_kelas_id', $anggota_kelas->id)->get()->unique('pembelajaran_id')->values();
+            $data_mapel_kejuruan = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_mapel_kejuruan)->where('anggota_kelas_id', $anggota_kelas->id)->get()->unique('pembelajaran_id')->values();
+            $data_mapel_dpk_x = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_mapel_dpk_x)->where('anggota_kelas_id', $anggota_kelas->id)->get()->unique('pembelajaran_id')->values();
+            $data_mapel_kpk_xi = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_mapel_kpk_xi)->where('anggota_kelas_id', $anggota_kelas->id)->get()->unique('pembelajaran_id')->values();
+            $data_mapel_kpk_xii = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_mapel_kpk_xii)->where('anggota_kelas_id', $anggota_kelas->id)->get()->unique('pembelajaran_id')->values();
+            $data_mapel_pilihan = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_mapel_pilihan)->where('anggota_kelas_id', $anggota_kelas->id)->get()->unique('pembelajaran_id')->values();
+            $data_mapel_muatan_lokal = KtspNilaiAkhirRaport::whereIn('pembelajaran_id', $data_id_pembelajaran_mapel_muatan_lokal)->where('anggota_kelas_id', $anggota_kelas->id)->get()->unique('pembelajaran_id')->values();
 
-            $data_anggota_ekstrakulikuler = AnggotaEkstrakulikuler::whereIn('ekstrakulikuler_id', $data_id_ekstrakulikuler)->where('anggota_kelas_id', $anggota_kelas->id)->get();
+            $data_id_ekstrakulikuler = Ekstrakulikuler::where('tapel_id', $tapel->id)->pluck('id');
+
+            $data_anggota_ekstrakulikuler = AnggotaEkstrakulikuler::whereIn('ekstrakulikuler_id', $data_id_ekstrakulikuler)
+                ->where('anggota_kelas_id', $anggota_kelas->id)
+                ->get();
+
             foreach ($data_anggota_ekstrakulikuler as $anggota_ekstrakulikuler) {
                 $cek_nilai_ekstra = NilaiEkstrakulikuler::where('anggota_ekstrakulikuler_id', $anggota_ekstrakulikuler->id)->first();
-                if (is_null($cek_nilai_ekstra)) {
-                    $anggota_ekstrakulikuler->nilai = null;
-                    $anggota_ekstrakulikuler->deskripsi = null;
-                } else {
-                    $anggota_ekstrakulikuler->nilai = $cek_nilai_ekstra->nilai;
-                    $anggota_ekstrakulikuler->deskripsi = $cek_nilai_ekstra->deskripsi;
-                }
+                $anggota_ekstrakulikuler->nilai = optional($cek_nilai_ekstra)->nilai;
+                $anggota_ekstrakulikuler->deskripsi = optional($cek_nilai_ekstra)->deskripsi;
             }
 
             $data_prestasi_siswa = PrestasiSiswa::where('anggota_kelas_id', $anggota_kelas->id)->get();
             $kehadiran_siswa = KehadiranSiswa::where('anggota_kelas_id', $anggota_kelas->id)->first();
             $catatan_wali_kelas = CatatanWaliKelas::where('anggota_kelas_id', $anggota_kelas->id)->first();
 
-            $cek_tanggal_raport = KtspTglRaport::where('tapel_id', session()->get('tapel_id'))->first();
+            $cek_tanggal_raport = KtspTglRaport::where('tapel_id', $tapel->id)->first();
             if (is_null($cek_tanggal_raport)) {
                 return back()->with('toast_warning', 'Tanggal raport belum disetting oleh admin');
-            } else {
-                $raport = PDF::loadview('walikelas.ktsp.raportuas.raport', compact('title', 'sekolah', 'anggota_kelas', 'data_nilai_mapel_wajib', 'data_nilai_mapel_pilihan', 'data_nilai_mapel_muatan_lokal', 'data_anggota_ekstrakulikuler', 'data_prestasi_siswa', 'kehadiran_siswa', 'catatan_wali_kelas'))->setPaper($request->paper_size, $request->orientation);
-                return $raport->stream('RAPORT ' . $anggota_kelas->siswa->nama_lengkap . ' (' . $anggota_kelas->kelas->nama_kelas . ').pdf');
             }
+
+            $raport = PDF::loadView(
+                'walikelas.ktsp.raportuas.raport',
+                compact(
+                    'title',
+                    'sekolah',
+                    'anggota_kelas',
+                    'kelas',
+                    'tapel',
+                    'data_mapel_umum',
+                    'data_mapel_kejuruan',
+                    'data_mapel_dpk_x',
+                    'data_mapel_kpk_xi',
+                    'data_mapel_kpk_xii',
+                    'data_mapel_pilihan',
+                    'data_mapel_muatan_lokal',
+                    'data_anggota_ekstrakulikuler',
+                    'data_prestasi_siswa',
+                    'kehadiran_siswa',
+                    'catatan_wali_kelas'
+                )
+            )->setPaper($request->paper_size, $request->orientation);
+
+            return $raport->stream(
+                'RAPORT ' . optional($anggota_kelas->siswa)->nama_lengkap . ' (' . optional($anggota_kelas->kelas)->nama_kelas . ').pdf'
+            );
         }
+
+        return back()->with('toast_error', 'Tipe data cetak tidak valid');
     }
 }

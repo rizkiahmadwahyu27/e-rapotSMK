@@ -33,8 +33,12 @@ class KirimNilaiController extends Controller
 
         $guru = Guru::where('user_id', Auth::user()->id)->first();
         $id_kelas = Kelas::where('tapel_id', $tapel->id)->get('id');
-        $data_pembelajaran = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
-
+        if (session('akses_sebagai') == 'Guru Mapel') {
+            $data_pembelajaran = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+        } elseif (session('akses_sebagai') == 'Wali Kelas') {
+            $data_pembelajaran = Pembelajaran::whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+        }
+        
         return view('guru.ktsp.kirimnilai.index', compact('title', 'data_pembelajaran'));
     }
 
@@ -44,60 +48,123 @@ class KirimNilaiController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function create(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'pembelajaran_id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            return back()->with('toast_error', $validator->messages()->all()[0])->withInput();
-        } else {
-            $pembelajaran = Pembelajaran::findorfail($request->pembelajaran_id);
+{
+    $validator = Validator::make($request->all(), [
+        'pembelajaran_id' => 'required',
+    ]);
 
-            $kkm = KtspKkmMapel::where('mapel_id', $pembelajaran->mapel_id)->where('kelas_id', $pembelajaran->kelas_id)->first();
-            $bobot_penilaian = KtspBobotPenilaian::where('pembelajaran_id', $pembelajaran->id)->first();
+    if ($validator->fails()) {
+        return back()->with('toast_error', $validator->messages()->all()[0])->withInput();
+    }
 
-            if (is_null($kkm)) {
-                return back()->with('toast_warning', 'KKM mata pelajaran belum ditentukan');
-            } elseif (is_null($bobot_penilaian)) {
-                return back()->with('toast_warning', 'Bobot penilaian belum ditentukan');
-            }
+    $pembelajaran = Pembelajaran::findOrFail($request->pembelajaran_id);
 
-            $nilai_tugas = KtspNilaiTugas::where('pembelajaran_id', $pembelajaran->id)->get();
-            $nilai_uh = KtspNilaiUh::where('pembelajaran_id', $pembelajaran->id)->get();
-            $nilai_uts_uas = KtspNilaiUtsUas::where('pembelajaran_id', $pembelajaran->id)->get();
+    $kkm = KtspKkmMapel::where('mapel_id', $pembelajaran->mapel_id)
+        ->where('kelas_id', $pembelajaran->kelas_id)
+        ->first();
 
-            if (count($nilai_tugas) == 0 || count($nilai_uh) == 0 || count($nilai_uts_uas) == 0) {
-                return back()->with('toast_warning', 'Data nilai belum lengkap');
-            } else {
-                // Data Master
-                $title = 'Kirim Nilai Akhir';
-                $tapel = Tapel::findorfail(session()->get('tapel_id'));
+    $bobot_penilaian = KtspBobotPenilaian::where('pembelajaran_id', $pembelajaran->id)->first();
 
-                $guru = Guru::where('user_id', Auth::user()->id)->first();
-                $id_kelas = Kelas::where('tapel_id', $tapel->id)->get('id');
-                $data_pembelajaran = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+    if (is_null($kkm)) {
+        return back()->with('toast_warning', 'KKM mata pelajaran belum ditentukan');
+    }
 
-                // Interval KKM
-                $range = (100 - $kkm->kkm) / 3;
-                $kkm->predikat_c = round($kkm->kkm, 0);
-                $kkm->predikat_b = round($kkm->kkm + $range, 0);
-                $kkm->predikat_a = round($kkm->kkm + ($range * 2), 0);
+    if (session('akses_sebagai') == 'Guru Mapel' && is_null($bobot_penilaian)) {
+        return back()->with('toast_warning', 'Bobot penilaian belum ditentukan');
+    }
 
-                // Data Nilai
-                $data_anggota_kelas = AnggotaKelas::where('kelas_id', $pembelajaran->kelas_id)->get();
-                foreach ($data_anggota_kelas as $anggota_kelas) {
+    $cek_nilai_uts_uas = KtspNilaiUtsUas::where('pembelajaran_id', $pembelajaran->id)->get();
 
-                    $nilai_tugas = KtspNilaiTugas::where('anggota_kelas_id', $anggota_kelas->id)->where('pembelajaran_id', $pembelajaran->id)->first();
-                    $nilai_uh = KtspNilaiUh::where('anggota_kelas_id', $anggota_kelas->id)->where('pembelajaran_id', $pembelajaran->id)->first();
-                    $nilai_uts_uas = KtspNilaiUtsUas::where('anggota_kelas_id', $anggota_kelas->id)->where('pembelajaran_id', $pembelajaran->id)->first();
+    if (session('akses_sebagai') == 'Guru Mapel') {
+        $cek_nilai_tugas = KtspNilaiTugas::where('pembelajaran_id', $pembelajaran->id)->get();
+        $cek_nilai_uh = KtspNilaiUh::where('pembelajaran_id', $pembelajaran->id)->get();
 
-                    $nilai_akhir_raport = (($nilai_tugas->nilai * $bobot_penilaian->bobot_tugas) + ($nilai_uh->nilai * $bobot_penilaian->bobot_uh) + ($nilai_uts_uas->nilai_uts * $bobot_penilaian->bobot_uts) + ($nilai_uts_uas->nilai_uas * $bobot_penilaian->bobot_uas)) / ($bobot_penilaian->bobot_tugas + $bobot_penilaian->bobot_uh + $bobot_penilaian->bobot_uts + $bobot_penilaian->bobot_uas);
-                    $anggota_kelas->nilai_akhir = round($nilai_akhir_raport, 0);
-                }
-                return view('guru.ktsp.kirimnilai.create', compact('title', 'data_pembelajaran', 'pembelajaran', 'kkm', 'data_anggota_kelas'));
-            }
+        if ($cek_nilai_tugas->isEmpty() || $cek_nilai_uh->isEmpty() || $cek_nilai_uts_uas->isEmpty()) {
+            return back()->with('toast_warning', 'Data nilai belum lengkap');
+        }
+    } elseif (session('akses_sebagai') == 'Wali Kelas') {
+        if ($cek_nilai_uts_uas->isEmpty()) {
+            return back()->with('toast_warning', 'Data nilai UTS/UAS belum tersedia');
         }
     }
+
+    // Data Master
+    $title = 'Kirim Nilai Akhir';
+    $tapel = Tapel::findOrFail(session()->get('tapel_id'));
+    $guru = Guru::where('user_id', Auth::user()->id)->first();
+    $id_kelas = Kelas::where('tapel_id', $tapel->id)->pluck('id');
+
+    $query_pembelajaran = Pembelajaran::whereIn('kelas_id', $id_kelas)
+        ->where('status', 1);
+
+    if (session('akses_sebagai') == 'Guru Mapel') {
+        $query_pembelajaran->where('guru_id', $guru->id);
+    }
+
+    $data_pembelajaran = $query_pembelajaran
+        ->orderBy('mapel_id', 'ASC')
+        ->orderBy('kelas_id', 'ASC')
+        ->get();
+
+    // Interval KKM
+    $range = (100 - $kkm->kkm) / 3;
+    $kkm->predikat_c = round($kkm->kkm, 0);
+    $kkm->predikat_b = round($kkm->kkm + $range, 0);
+    $kkm->predikat_a = round($kkm->kkm + ($range * 2), 0);
+
+    // Data Nilai
+    $data_anggota_kelas = AnggotaKelas::where('kelas_id', $pembelajaran->kelas_id)->get();
+
+    foreach ($data_anggota_kelas as $anggota_kelas) {
+        $nilai_uts_uas = KtspNilaiUtsUas::where('anggota_kelas_id', $anggota_kelas->id)
+            ->where('pembelajaran_id', $pembelajaran->id)
+            ->first();
+
+        if (session('akses_sebagai') == 'Wali Kelas') {
+            $uts = optional($nilai_uts_uas)->nilai_uts;
+            $uas = optional($nilai_uts_uas)->nilai_uas;
+
+            $ada_uts = !is_null($uts) && $uts !== '';
+            $ada_uas = !is_null($uas) && $uas !== '';
+
+            if ($ada_uts && $ada_uas) {
+                $nilai_akhir_raport = ((float) $uts + (float) $uas) / 2;
+            } elseif ($ada_uas) {
+                $nilai_akhir_raport = (float) $uas;
+            } elseif ($ada_uts) {
+                $nilai_akhir_raport = (float) $uts;
+            } else {
+                $nilai_akhir_raport = 0;
+            }
+        } else {
+            $nilai_tugas = KtspNilaiTugas::where('anggota_kelas_id', $anggota_kelas->id)
+                ->where('pembelajaran_id', $pembelajaran->id)
+                ->first();
+            $nilai_uh = KtspNilaiUh::where('anggota_kelas_id', $anggota_kelas->id)
+                ->where('pembelajaran_id', $pembelajaran->id)
+                ->first();
+
+            $bobot_tugas = (float) optional($bobot_penilaian)->bobot_tugas;
+            $bobot_uh = (float) optional($bobot_penilaian)->bobot_uh;
+            $bobot_uts = (float) optional($bobot_penilaian)->bobot_uts;
+            $bobot_uas = (float) optional($bobot_penilaian)->bobot_uas;
+
+            $total_bobot = $bobot_tugas + $bobot_uh + $bobot_uts + $bobot_uas;
+
+            $total_nilai =
+                ((float) optional($nilai_tugas)->nilai * $bobot_tugas) +
+                ((float) optional($nilai_uh)->nilai * $bobot_uh) +
+                ((float) optional($nilai_uts_uas)->nilai_uts * $bobot_uts) +
+                ((float) optional($nilai_uts_uas)->nilai_uas * $bobot_uas);
+
+            $nilai_akhir_raport = $total_bobot > 0 ? ($total_nilai / $total_bobot) : 0;
+        }
+
+        $anggota_kelas->nilai_akhir = round($nilai_akhir_raport, 0);
+    }
+
+    return view('guru.ktsp.kirimnilai.create', compact('title', 'data_pembelajaran', 'pembelajaran', 'kkm', 'data_anggota_kelas'));
+}
 
     /**
      * Store a newly created resource in storage.

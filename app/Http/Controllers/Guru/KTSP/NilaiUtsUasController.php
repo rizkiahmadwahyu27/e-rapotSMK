@@ -31,8 +31,11 @@ class NilaiUtsUasController extends Controller
         $guru = Guru::where('user_id', Auth::user()->id)->first();
         $id_kelas = Kelas::where('tapel_id', $tapel->id)->get('id');
 
-        $data_penilaian = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
-
+        if (session('akses_sebagai') == 'Guru Mapel') {
+            $data_penilaian = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+        } elseif (session('akses_sebagai') == 'Wali Kelas') {
+            $data_penilaian = Pembelajaran::whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+        }
         foreach ($data_penilaian as $penilaian) {
             $data_anggota_kelas = AnggotaKelas::where('kelas_id', $penilaian->kelas_id)->get();
             $data_nilai_uts_uas = KtspNilaiUtsUas::where('pembelajaran_id', $penilaian->id)->get();

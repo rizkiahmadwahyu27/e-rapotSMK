@@ -36,7 +36,7 @@
           <strong>Kurikulum </strong>
         </td>
         <td colspan="4">
-          <strong>: KTSP 2006 </strong>
+          <strong>: K MERDEKA </strong>
         </td>
       </tr>
 

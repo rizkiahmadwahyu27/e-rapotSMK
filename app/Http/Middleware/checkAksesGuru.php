@@ -15,9 +15,12 @@ class checkAksesGuru
      */
     public function handle($request, Closure $next, $akses_sebagai)
     {
-        if (session('akses_sebagai') ==  $akses_sebagai) {
+        $allowedAkses = explode('|', $akses_sebagai);
+
+        if (in_array(session('akses_sebagai'), $allowedAkses)) {
             return $next($request);
         }
+
         return redirect('/unauthorized');
     }
 }

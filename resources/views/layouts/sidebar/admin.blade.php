@@ -240,8 +240,8 @@
 
         @elseif(Session::get('kurikulum') == '2006')
 
-        <!-- Kurikulum 2006 -->
-        <li class="nav-header">SETTING RAPORT KTSP 2006</li>
+        <!-- KURIKULUM MERDEKA -->
+        <li class="nav-header">SETTING RAPORT K MERDEKA</li>
         <li class="nav-item">
           <a href="{{ route('mapping.index') }}" class="nav-link">
             <i class="nav-icon fas fa-list-ol"></i>
@@ -283,7 +283,7 @@
           </a>
         </li>
 
-        <li class="nav-header">HASIL RAPORT KTSP 2006</li>
+        <li class="nav-header">HASIL RAPORT K MERDEKA</li>
         <li class="nav-item has-treeview">
           <a href="#" class="nav-link">
             <i class="nav-icon fas fa-list-ol"></i>
@@ -356,7 +356,7 @@
             </li>
           </ul>
         </li>
-        <!-- End Kurikulum 2006 -->
+        <!-- End KURIKULUM MERDEKA -->
 
         @endif
 

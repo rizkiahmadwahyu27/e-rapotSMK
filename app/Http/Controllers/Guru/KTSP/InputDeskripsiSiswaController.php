@@ -28,8 +28,11 @@ class InputDeskripsiSiswaController extends Controller
 
         $guru = Guru::where('user_id', Auth::user()->id)->first();
         $id_kelas = Kelas::where('tapel_id', $tapel->id)->get('id');
-        $data_pembelajaran = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
-
+        if (session('akses_sebagai') == 'Guru Mapel') {
+            $data_pembelajaran = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+        } elseif (session('akses_sebagai') == 'Wali Kelas') {
+            $data_pembelajaran = Pembelajaran::whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+        }
         return view('guru.ktsp.inputdeskripsi.index', compact('title', 'data_pembelajaran'));
     }
 
@@ -52,8 +55,11 @@ class InputDeskripsiSiswaController extends Controller
 
             $guru = Guru::where('user_id', Auth::user()->id)->first();
             $id_kelas = Kelas::where('tapel_id', $tapel->id)->get('id');
-            $data_pembelajaran = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
-
+            if (session('akses_sebagai') == 'Guru Mapel') {
+                $data_pembelajaran = Pembelajaran::where('guru_id', $guru->id)->whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+            } elseif (session('akses_sebagai') == 'Wali Kelas') {
+                $data_pembelajaran = Pembelajaran::whereIn('kelas_id', $id_kelas)->where('status', 1)->orderBy('mapel_id', 'ASC')->orderBy('kelas_id', 'ASC')->get();
+            }
             $pembelajaran = Pembelajaran::findorfail($request->pembelajaran_id);
             $data_nilai_siswa = KtspNilaiAkhirRaport::where('pembelajaran_id', $pembelajaran->id)->get();
             foreach ($data_nilai_siswa as $nilai_siswa) {

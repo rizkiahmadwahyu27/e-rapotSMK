@@ -44,114 +44,108 @@
       </table>
     </div>
 
-    <div class="content">
-      <h3><strong>LAPORAN HASIL BELAJAR PESERTA DIDIK</strong></h3>
-      <table cellspacing="0" style="padding-top: 5px;">
+    <style>
+  .table-raport {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+  }
+  .table-raport th,
+  .table-raport td {
+    border: 1px solid #000000;
+    padding: 6px 8px;
+    vertical-align: top;
+  }
+  .table-raport thead th {
+    background-color: #e9ecef;
+    text-align: center;
+    font-weight: bold;
+  }
+  .table-raport .kelompok-row td {
+    background-color: #f8f9fa;
+    font-weight: bold;
+    text-align: left;
+  }
+  .text-center {
+    text-align: center;
+  }
+</style>
+
+  @php
+    $kelompokRaport = [
+        [
+            'judul' => 'Kelompok Mata Pelajaran Umum',
+            'items' => collect($data_mapel_umum ?? []),
+        ],
+        [
+            'judul' => 'Kelompok Mata Pelajaran Kejuruan',
+            'items' => collect($data_mapel_kejuruan ?? []),
+        ],
+        [
+            'judul' => 'Dasar-dasar Program Keahlian (Kelas X)',
+            'items' => collect($data_mapel_dpk_x ?? []),
+        ],
+        [
+            'judul' => 'Konsentrasi Program Keahlian (Kelas XI)',
+            'items' => collect($data_mapel_kpk_xi ?? []),
+        ],
+        [
+            'judul' => 'Konsentrasi Program Keahlian (Kelas XII)',
+            'items' => collect($data_mapel_kpk_xii ?? []),
+        ],
+        [
+            'judul' => 'Mata Pelajaran Pilihan',
+            'items' => collect($data_mapel_pilihan ?? []),
+        ],
+        [
+            'judul' => 'Muatan Lokal',
+            'items' => collect($data_mapel_muatan_lokal ?? []),
+        ],
+    ];
+  @endphp
+
+  <div class="content">
+    <h3 class="text-center"><strong>LAPORAN HASIL BELAJAR PESERTA DIDIK</strong></h3>
+    <p><strong>A. NILAI AKHIR SEMESTER</strong></p>
+
+    <table class="table-raport">
+      <thead>
         <tr>
-          <td colspan="6"><strong>A. NILAI AKHIR SEMESTER</strong></td>
+          <th style="width: 6%;">No</th>
+          <th style="width: 30%;">Mata Pelajaran</th>
+          <th style="width: 12%;">Nilai Akhir</th>
+          <th style="width: 52%;">Capaian Pembelajaran</th>
         </tr>
-        <tr class="heading">
-          <td rowspan="2" style="width: 5%;">NO</td>
-          <td rowspan="2" style="width: 35%;">Mata Pelajaran</td>
-          <td rowspan="2" style="width: 10%;">KKM</td>
-          <td colspan="2">Nilai</td>
-          <td rowspan="2">Deskripsi</td>
-        </tr>
-        <tr class="heading">
-          <td style="width: 10%;">Angka</td>
-          <td style="width: 25%;">Huruf</td>
-        </tr>
+      </thead>
+      <tbody>
+        @foreach($kelompokRaport as $kelompok)
+          @php
+            $sortedItems = $kelompok['items']->sortBy(function ($item) {
+                return optional(optional(optional($item->pembelajaran)->mapel)->ktsp_mapping_mapel)->nomor_urut ?? 9999;
+            })->values();
+          @endphp
 
-        <!-- Nilai Mapel Wajib  -->
-        <tr class="nilai">
-          <td colspan="6"><strong>Mapel Wajib </strong></td>
-        </tr>
+          @if($sortedItems->isNotEmpty())
+            <tr class="kelompok-row">
+              <td colspan="4">{{ $kelompok['judul'] }}</td>
+            </tr>
 
-        <?php $no = 0; ?>
-        @foreach($data_nilai_mapel_wajib->sortBy('pembelajaran.mapel.ktsp_mapping_mapel.nomor_urut') as $nilai_mapel_wajib)
-        <?php $no++; ?>
-        <tr class="nilai">
-          <td class="center">{{$no}}</td>
-          <td>{{$nilai_mapel_wajib->pembelajaran->mapel->nama_mapel}}</td>
-          <td class="center">{{$nilai_mapel_wajib->kkm}}</td>
-          <td class="center">{{$nilai_mapel_wajib->nilai_akhir}}</td>
-          <td>{{terbilang($nilai_mapel_wajib->nilai_akhir)}}</td>
-          <td>
-            {!! nl2br($nilai_mapel_wajib->ktsp_deskripsi_nilai_siswa->deskripsi) !!}
-          </td>
-        </tr>
+            @foreach($sortedItems as $nilai_item)
+              @php
+                $capaian = optional($nilai_item->ktsp_deskripsi_nilai_siswa)->deskripsi ?? '-';
+              @endphp
+              <tr>
+                <td class="text-center">{{ $loop->iteration }}</td>
+                <td>{{ optional(optional($nilai_item->pembelajaran)->mapel)->nama_mapel ?? '-' }}</td>
+                <td class="text-center">{{ $nilai_item->nilai_akhir ?? 0 }}</td>
+                <td>{!! nl2br(e($capaian)) !!}</td>
+              </tr>
+            @endforeach
+          @endif
         @endforeach
-
-        <!-- Nilai Mapel Pilihan  -->
-        <tr class="nilai">
-          <td colspan="6"><strong>Mapel Pilihan </strong></td>
-        </tr>
-
-        @if(is_null($data_nilai_mapel_pilihan))
-        <tr class="nilai">
-          <td class="center">1</td>
-          <td>-</td>
-          <td class="center"></td>
-          <td class="center"></td>
-          <td class="center"></td>
-          <td class="description">
-          </td>
-        </tr>
-        @else
-
-        <?php $no = 0; ?>
-        @foreach($data_nilai_mapel_pilihan->sortBy('pembelajaran.mapel.ktsp_mapping_mapel.nomor_urut') as $nilai_mapel_pilihan)
-        <?php $no++; ?>
-        <tr class="nilai">
-          <td class="center">{{$no}}</td>
-          <td>{{$nilai_mapel_pilihan->pembelajaran->mapel->nama_mapel}}</td>
-          <td class="center">{{$nilai_mapel_pilihan->kkm}}</td>
-          <td class="center">{{$nilai_mapel_pilihan->nilai_akhir}}</td>
-          <td>{{terbilang($nilai_mapel_pilihan->nilai_akhir)}}</td>
-          <td>
-            {!! nl2br($nilai_mapel_pilihan->ktsp_deskripsi_nilai_siswa->deskripsi) !!}
-          </td>
-        </tr>
-        @endforeach
-
-        @endif
-
-        <!-- Nilai Mapel Muatan Lokal  -->
-        <tr class="nilai">
-          <td colspan="6"><strong>Muatan Lokal </strong></td>
-        </tr>
-
-        @if(is_null($data_nilai_mapel_muatan_lokal))
-        <tr class="nilai">
-          <td class="center">1</td>
-          <td>-</td>
-          <td class="center"></td>
-          <td class="center"></td>
-          <td class="center"></td>
-          <td class="description">
-          </td>
-        </tr>
-        @else
-
-        <?php $no = 0; ?>
-        @foreach($data_nilai_mapel_muatan_lokal->sortBy('pembelajaran.mapel.ktsp_mapping_mapel.nomor_urut') as $nilai_muatan_lokal)
-        <?php $no++; ?>
-        <tr class="nilai">
-          <td class="center">{{$no}}</td>
-          <td>{{$nilai_muatan_lokal->pembelajaran->mapel->nama_mapel}}</td>
-          <td class="center">{{$nilai_muatan_lokal->kkm}}</td>
-          <td class="center">{{$nilai_muatan_lokal->nilai_akhir}}</td>
-          <td>{{terbilang($nilai_muatan_lokal->nilai_akhir)}}</td>
-          <td>
-            {!! nl2br($nilai_muatan_lokal->ktsp_deskripsi_nilai_siswa->deskripsi) !!}
-          </td>
-        </tr>
-        @endforeach
-
-        @endif
-
-      </table>
-    </div>
+      </tbody>
+    </table>
+  </div>
 
     <div style="padding-left:60%; padding-top:1rem; font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;">
       {{$anggota_kelas->kelas->tapel->ktsp_tgl_raport->tempat_penerbitan}}, {{$anggota_kelas->kelas->tapel->ktsp_tgl_raport->tanggal_pembagian->isoFormat('D MMMM Y')}}<br>

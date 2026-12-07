@@ -53,7 +53,7 @@
 
         @elseif(Session::get('kurikulum') == '2006')
 
-        <!-- Kurikulum 2006 -->
+        <!-- KURIKULUM MERDEKA -->
         <li class="nav-item">
           <a href="{{ route('nilaisemester.index') }}" class="nav-link">
             <i class="nav-icon fas fa-table"></i>
@@ -62,7 +62,7 @@
             </p>
           </a>
         </li>
-        <!-- End Kurikulum 2006 -->
+        <!-- End KURIKULUM MERDEKA -->
 
         @endif
 

@@ -7,7 +7,7 @@ Cocok digunakan pada lembaga Jenjang SLTP Sederajat atau PKBM yang memiliki mata
 
 1. Multi user (Admin, Guru, Wali Kelas, Siswa).
 2. Tampilan Responsive.
-3. Mendukung 2 Jenis Kurikulum yaitu KTSP 2006 & kurikulum K13.
+3. Mendukung 2 Jenis Kurikulum yaitu K MERDEKA & kurikulum K13.
 4. Didukung dengan Import Excel untuk menu input data dan nilai.
 5. Data Master & Leger Nilai Siswa dapat didownload ke dalam format Excel.
 6. File Raport dan identitas peserta didik dapat didownload kedalam format PDF.
@@ -36,7 +36,7 @@ Contoh dokumen hasil download dari aplikasi dapat anda lihat pada link berikut :
 4. Raport Penilaian Tengah Semester : [RAPORT PTS K13.pdf](https://github.com/qkohst/e_raport_laravel7.0/files/7833704/RAPORT.PTS.K13.pdf)
 5. Raport Penilaian Akhir Semester  : [RAPORT PAS K13.pdf](https://github.com/qkohst/e_raport_laravel7.0/files/7833703/RAPORT.PAS.K13.pdf)
 
-#### B. Kurikulum KTSP 2006
+#### B. Kurikulum K MERDEKA
 1. Leger nilai siswa                : [LEGER NILAI KTSP.xls](https://github.com/qkohst/e_raport_laravel7.0/files/7833707/LEGER.NILAI.KTSP.xls)
 2. Identitas Peserta Didik          : [KELENGKAPAN RAPORT.pdf](https://github.com/qkohst/e_raport_laravel7.0/files/7833700/KELENGKAPAN.RAPORT.pdf)
 3. Raport Ujian Tengah Semester     : [RAPORT UTS KTSP.pdf](https://github.com/qkohst/e_raport_laravel7.0/files/7833709/RAPORT.UTS.KTSP.pdf)
